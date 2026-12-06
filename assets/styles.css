@@ -263,3 +263,207 @@ p {
         font-size: 26px;
     }
 }
+
+
+/* ===================================================
+   COURTSIDE V2 — Compact visual refinement
+   =================================================== */
+
+   .block-container {
+    max-width: 1450px;
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+.brand {
+    font-size: 40px;
+    letter-spacing: -2px;
+}
+
+.brand-subtitle {
+    margin-top: 6px;
+    margin-bottom: 16px;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.section-label {
+    margin-top: 12px;
+    margin-bottom: 8px;
+}
+
+.player-card {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 18px;
+    text-align: left;
+    min-height: 230px;
+    box-sizing: border-box;
+}
+
+.player-photo {
+    width: 38%;
+    flex-shrink: 0;
+    height: 220px;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 10px;
+    background: #142019;
+}
+
+.player-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.player-name {
+    font-size: 26px;
+    line-height: 1.15;
+    margin-top: 8px;
+    overflow-wrap: break-word;
+}
+
+.player-meta {
+    font-size: 10px;
+    letter-spacing: 1px;
+    line-height: 1.6;
+}
+
+.win-probability {
+    font-size: 48px;
+    line-height: 1.1;
+    margin-top: 16px;
+}
+
+.player-details {
+    border-top: 1px solid #35453B;
+    margin-top: 14px;
+    padding-top: 10px;
+    color: #A5B6A8;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.probability-bar {
+    height: 9px;
+    margin: 8px 0;
+}
+
+.metric-card {
+    padding: 16px;
+    min-height: 100px;
+}
+
+.metric-value {
+    font-size: 29px;
+    margin: 5px 0;
+}
+
+.metric-label {
+    font-size: 10px;
+}
+
+.metric-caption {
+    font-size: 11px;
+}
+
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.65rem;
+}
+
+.courtside-footer {
+    margin-top: 20px;
+    padding-top: 12px;
+    font-size: 11px;
+}
+
+@media (max-width: 768px) {
+
+    .player-card {
+        gap: 12px;
+        padding: 12px;
+        min-height: 180px;
+    }
+
+    .player-photo {
+        height: 160px;
+    }
+
+    .player-name {
+        font-size: 19px;
+    }
+
+    .win-probability {
+        font-size: 34px;
+    }
+}
+
+
+/* Compact player statistics */
+
+.comparison-panel {
+    background: #1C2922;
+    border: 1px solid #35453B;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.comparison-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    padding-bottom: 12px;
+}
+
+.comparison-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    border-top: 1px solid #35453B;
+}
+
+.comparison-value {
+    font-size: 23px;
+    font-weight: 750;
+    text-align: center;
+    letter-spacing: -0.5px;
+}
+
+.comparison-value small {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    color: #A5B6A8;
+    letter-spacing: 0;
+    margin-top: 4px;
+}
+
+.comparison-label {
+    color: #A5B6A8;
+    font-size: 12px;
+    text-align: center;
+}
+
+.comparison-footer {
+    border-top: 1px solid #35453B;
+    padding-top: 12px;
+    font-size: 11px;
+    color: #A5B6A8;
+    text-align: center;
+}
+/* Sidebar width refinement */
+
+[data-testid="stSidebar"][aria-expanded="true"] {
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.5rem;
+}

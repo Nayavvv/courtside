@@ -152,6 +152,7 @@ load_styles()
 # 03. COMPONENTS
 # =====================================================
 
+
 def render_player_card(
     profile,
     probability,
@@ -184,11 +185,11 @@ def render_player_card(
         profile["player_id"]
     )
 
-    favorite_class = (
-        "favorite" if favorite else ""
+    color = (
+        ACCENT if favorite else "#91ADBD"
     )
 
-    st.markdown(
+    st.html(
         f"""
         <div class="player-card">
 
@@ -196,63 +197,63 @@ def render_player_card(
                  src="{image}"
                  alt="{name}">
 
-            <div class="player-name">
-                {name}
-            </div>
+            <div class="player-information">
 
-            <div class="player-meta">
-                {circuit} &nbsp; | &nbsp;
-                LAST RANK #{rank}
-            </div>
+                <div class="player-meta">
+                    {circuit} · LAST RANK #{rank}
+                </div>
 
-            <div class="win-probability {favorite_class}">
-                {probability:.1%}
-            </div>
+                <div class="player-name">
+                    {name}
+                </div>
 
-            <div class="metric-caption">
-                WIN PROBABILITY
-            </div>
+                <div class="win-probability"
+                     style="color:{color}">
+                    {probability:.1%}
+                </div>
 
-            <hr style="border-color:#35453B">
+                <div class="metric-caption">
+                    WIN PROBABILITY
+                </div>
 
-            <div class="player-meta">
-                ELO {elo} &nbsp; · &nbsp;
-                AGE {age} &nbsp; · &nbsp;
-                {height} CM
+                <div class="player-details">
+                    ELO {elo} · AGE {age}
+                    · {height} CM
+                </div>
+
             </div>
 
         </div>
-        """,
-        unsafe_allow_html=True
+        """
     )
-
 
 def render_probability_bar(p_a, p_b):
 
-    st.markdown(
+    color_a = ACCENT if p_a > p_b else "#91ADBD"
+    color_b = ACCENT if p_b > p_a else "#91ADBD"
+
+    st.html(
         f"""
         <div class="probability-bar">
 
             <div style="
                 width:{100*p_a}%;
-                background:{PLAYER_A}">
+                background:{color_a}">
             </div>
 
             <div style="
                 width:{100*p_b}%;
-                background:{PLAYER_B}">
+                background:{color_b}">
             </div>
 
         </div>
-        """,
-        unsafe_allow_html=True
+        """
     )
 
 
 def render_metric_card(label, value, caption):
 
-    st.markdown(
-        f"""
+    st.html(f"""
         <div class="metric-card">
 
             <div class="metric-label">
@@ -268,9 +269,7 @@ def render_metric_card(label, value, caption):
             </div>
 
         </div>
-        """,
-        unsafe_allow_html=True
-    )
+        """)
 
 
 def style_chart(fig, height=320):
@@ -318,8 +317,8 @@ def style_chart(fig, height=320):
 def performance_chart(profile_a, profile_b):
 
     features = {
-        "Recent win rate": "win_rate_last_10",
-        "Surface win rate": "surface_win_rate",
+        "Win rate · Last 10": "win_rate_last_10",
+        "Surface win rate · Last 20": "surface_win_rate",
         "Service points won": "avg_serve_win_last_10",
         "First serve in": "avg_first_serve_last_10"
     }
@@ -389,6 +388,7 @@ def performance_chart(profile_a, profile_b):
     return style_chart(fig, height=340)
 
 
+
 def score_chart(result):
 
     scores = result["score_probabilities"]
@@ -416,11 +416,18 @@ def score_chart(result):
             PLAYER_A if a > b else PLAYER_B
         )
 
+    name_a = result["player_a"]["player_name"]
+    name_b = result["player_b"]["player_name"]
+
     fig = go.Figure(
         go.Bar(
-            x=labels,
-            y=values,
-            marker_color=colors,
+            y=labels,
+            x=values,
+            orientation="h",
+            marker=dict(
+                color=colors,
+                line=dict(width=0)
+            ),
             text=[
                 f"{v:.1f}%"
                 for v in values
@@ -428,27 +435,47 @@ def score_chart(result):
             textposition="outside",
             cliponaxis=False,
             hovertemplate=(
-                "Score %{x}<br>"
-                "Probability %{y:.2f}%"
+                "Score %{y}<br>"
+                "Probability %{x:.2f}%"
                 "<extra></extra>"
             )
         )
     )
 
+    fig = style_chart(
+        fig,
+        height=250 if len(labels) == 4 else 310
+    )
+
+    fig.update_layout(
+        bargap=0.40,
+        margin=dict(
+            l=15,
+            r=45,
+            t=15,
+            b=45
+        )
+    )
+
     fig.update_xaxes(
-        title="Sets won: Player A – Player B",
-        type="category"
+        range=[0, max(values) * 1.30],
+        ticksuffix="%",
+        showgrid=True
     )
 
     fig.update_yaxes(
-        ticksuffix="%",
-        range=[
-            0,
-            max(10, max(values) * 1.25)
-        ]
+        autorange="reversed",
+        type="category",
+        showgrid=False,
+        title=None
     )
 
-    return style_chart(fig, height=340)
+    fig.update_xaxes(
+        title=f"Score: {name_a} – {name_b}"
+    )
+
+    return fig
+
 
 
 def total_sets_chart(result):
@@ -500,6 +527,79 @@ def interval_text(statistic, level):
 
     return f"{lower} – {upper}"
 
+def render_compact_statistics(result, level):
+
+    stats = result["individual_statistics"]
+
+    name_a = html.escape(
+        result["player_a"]["player_name"]
+    )
+
+    name_b = html.escape(
+        result["player_b"]["player_name"]
+    )
+
+    targets = {
+        "player_aces": "Aces",
+        "player_double_faults": "Double faults",
+        "player_games_won": "Games won"
+    }
+
+    rows = ""
+
+    for target, label in targets.items():
+
+        a = stats["player_a"][target]
+        b = stats["player_b"][target]
+
+        rows += f"""
+        <div class="comparison-row">
+
+            <div class="comparison-value"
+                 style="color:{PLAYER_A}">
+                {interval_text(a, level)}
+                <small>Median {a['median']}</small>
+            </div>
+
+            <div class="comparison-label">
+                {label}
+            </div>
+
+            <div class="comparison-value"
+                 style="color:{PLAYER_B}">
+                {interval_text(b, level)}
+                <small>Median {b['median']}</small>
+            </div>
+
+        </div>
+        """
+
+    st.html(
+        f"""
+        <div class="comparison-panel">
+
+            <div class="comparison-header">
+
+                <span style="color:{PLAYER_A}">
+                    {name_a}
+                </span>
+
+                <span style="color:{PLAYER_B}">
+                    {name_b}
+                </span>
+
+            </div>
+
+            {rows}
+
+            <div class="comparison-footer">
+                {level}% nominal predictive intervals
+            </div>
+
+        </div>
+        """
+    )
+
 
 def render_individual_statistics(result, level):
 
@@ -509,9 +609,10 @@ def render_individual_statistics(result, level):
         "player_games_won": "Games won"
     }
 
-    statistics = result[
-        "individual_statistics"
-    ]
+    statistics = result["individual_statistics"]
+
+    name_a = result["player_a"]["player_name"]
+    name_b = result["player_b"]["player_name"]
 
     rows = []
 
@@ -522,10 +623,10 @@ def render_individual_statistics(result, level):
 
         rows.append({
             "Statistic": label,
-            "A — Median": a["median"],
-            "A — Interval": interval_text(a, level),
-            "B — Median": b["median"],
-            "B — Interval": interval_text(b, level)
+            f"{name_a} — Median": a["median"],
+            f"{name_a} — Interval": interval_text(a, level),
+            f"{name_b} — Median": b["median"],
+            f"{name_b} — Interval": interval_text(b, level)
         })
 
     st.dataframe(
@@ -585,11 +686,28 @@ def interval_chart(result, target, level):
             )
         )
 
+    fig = style_chart(fig, height=145)
+
     fig.update_xaxes(
-        rangemode="tozero"
+        rangemode="tozero",
+        dtick=1
     )
 
-    return style_chart(fig, height=180)
+    fig.update_yaxes(
+        autorange="reversed",
+        showgrid=False
+    )
+
+    fig.update_layout(
+        margin=dict(
+            l=15,
+            r=20,
+            t=5,
+            b=25
+        )
+    )
+
+    return fig
 
 
 # =====================================================
@@ -598,8 +716,7 @@ def interval_chart(result, target, level):
 
 with st.sidebar:
 
-    st.markdown(
-        """
+    st.html("""
         <div style="
             color:#C8F56B;
             font-size:26px;
@@ -607,9 +724,7 @@ with st.sidebar:
             letter-spacing:-1px">
             COURTSIDE.
         </div>
-        """,
-        unsafe_allow_html=True
-    )
+        """)
 
     st.caption("TENNIS PREDICTIVE ANALYTICS")
 
@@ -743,6 +858,9 @@ profile_b = result["player_b"]
 p_a = result["winner_probabilities"]["player_a"]
 p_b = result["winner_probabilities"]["player_b"]
 
+PLAYER_A = ACCENT if p_a > p_b else "#91ADBD"
+PLAYER_B = ACCENT if p_b > p_a else "#91ADBD"
+
 current_selection = (
     circuit,
     player_a_id,
@@ -764,36 +882,18 @@ displayed_selection = (
 # 08. MAIN HEADER
 # =====================================================
 
-st.markdown(
-    """
+st.html("""
     <div class="brand">COURTSIDE.</div>
 
     <div class="brand-subtitle">
         TENNIS / PREDICTIVE ANALYTICS
     </div>
-    """,
-    unsafe_allow_html=True
-)
+    """)
 
-st.markdown(
-    f"""
-    <span class="context-pill">
-        {result['circuit']}
-    </span>
-
-    <span class="context-pill">
-        {result['surface'].upper()}
-    </span>
-
-    <span class="context-pill">
-        BEST OF {result['best_of']}
-    </span>
-
-    <span class="context-pill">
-        PRE-MATCH MODEL
-    </span>
-    """,
-    unsafe_allow_html=True
+st.caption(
+    f"{result['circuit']} Singles · "
+    f"{result['surface']} court · "
+    f"Best of {result['best_of']}"
 )
 
 if current_selection != displayed_selection:
@@ -894,13 +994,27 @@ with overview:
             f"{result['total_sets_probabilities'][likely_sets]:.1%}"
         )
 
-    section_label("03 / Score probabilities")
+    score_col, stats_col = st.columns(2)
 
-    st.plotly_chart(
-        score_chart(result),
-        use_container_width=True,
-        key="overview_scores"
-    )
+    with score_col:
+
+        section_label("03 / Score probabilities")
+
+        st.plotly_chart(
+            score_chart(result),
+            use_container_width=True,
+            key="overview_scores",
+            config={"displayModeBar": False}
+        )
+
+    with stats_col:
+
+        section_label("04 / Player predictions")
+
+        render_compact_statistics(
+            result,
+            coverage
+        )
 
     st.caption(
         "Scoreline probabilities are less reliable "
@@ -945,20 +1059,33 @@ with performance:
 
     comparison_rows = []
 
+    integer_features = {
+        "player_rank",
+        "player_rank_points",
+        "elo",
+        "surface_elo",
+        "player_height",
+        "historical_matches",
+        "surface_matches"
+    }
+
     for label, key in profile_features.items():
+
+        decimals = 0 if key in integer_features else 1
 
         comparison_rows.append({
             "Statistic": label,
             profile_a["player_name"]:
-                format_value(profile_a[key]),
+                format_value(profile_a[key], decimals),
             profile_b["player_name"]:
-                format_value(profile_b[key])
+                format_value(profile_b[key], decimals)
         })
 
     st.dataframe(
         pd.DataFrame(comparison_rows),
         hide_index=True,
-        use_container_width=True
+        use_container_width=True,
+        height=460
     )
 
     st.caption(
@@ -991,6 +1118,15 @@ with predictions:
         result,
         coverage
     )
+
+    st.caption(
+        "The central marker represents the predicted median. "
+        "The endpoints indicate the lower and upper bounds "
+        f"of the {coverage}% nominal predictive interval. "
+        "Coverage is evaluated across historical matches, "
+        "not guaranteed for each individual prediction."
+    )
+
 
     targets = {
         "Aces": "player_aces",
@@ -1086,8 +1222,7 @@ with methodology:
 
     section_label("01 / About COURTSIDE")
 
-    st.markdown(
-        """
+    st.html("""
         COURTSIDE is a pre-match probabilistic
         prediction system for professional singles tennis.
 
@@ -1158,17 +1293,183 @@ with methodology:
         use_container_width=True
     )
 
+
     winner_report = REPORTS / "final_winner_test.csv"
 
     if winner_report.exists():
 
-        section_label("04 / Winner model results")
+        section_label("04 / Independent test performance")
 
-        st.dataframe(
-            pd.read_csv(winner_report).round(4),
-            hide_index=True,
-            use_container_width=True
+        winner_results = pd.read_csv(winner_report)
+
+        v2_results = winner_results.loc[
+            winner_results["model"] == "COURTSIDE V2"
+        ]
+
+        st.caption(
+            "Independent temporal test · 2025 · "
+            f"{v2_results['matches'].sum():,} evaluated matches"
         )
+
+        col_atp, col_wta = st.columns(2)
+
+        for circuit_name, column in [
+            ("ATP", col_atp),
+            ("WTA", col_wta)
+        ]:
+
+            row = v2_results.loc[
+                v2_results["circuit"] == circuit_name
+            ].iloc[0]
+
+            with column:
+
+                render_metric_card(
+                    f"{circuit_name} accuracy",
+                    f"{row['accuracy']:.2%}",
+                    f"ROC-AUC: {row['roc_auc']:.4f}"
+                )
+
+        col_coverage, col_interval = st.columns(2)
+
+        with col_coverage:
+
+            render_metric_card(
+                "Interval coverage",
+                "19 / 20",
+                "Target-circuit-coverage evaluations "
+                "meeting nominal coverage"
+            )
+
+        with col_interval:
+
+            render_metric_card(
+                "Interval score",
+                "20 / 20",
+                "Evaluations outperforming "
+                "the historical baseline"
+            )
+
+        st.caption(
+            "Winner accuracy and ROC-AUC are calculated "
+            "on the independent 2025 test set. "
+            "Interval evaluation includes five targets, "
+            "two circuits and two nominal coverage levels."
+        )
+
+        section_label("Winner model comparison")
+
+        metric = st.radio(
+            "Evaluation metric",
+            [
+                "accuracy",
+                "roc_auc",
+                "log_loss",
+                "brier_score"
+            ],
+            index=1,
+            horizontal=True,
+            format_func=lambda value: {
+                "accuracy": "Accuracy",
+                "roc_auc": "ROC-AUC",
+                "log_loss": "Log loss",
+                "brier_score": "Brier score"
+            }[value],
+            key="evaluation_metric"
+        )
+
+        model_order = [
+            "COURTSIDE V2",
+            "COURTSIDE V1",
+            "Elo optimized",
+            "Log ranking logistic",
+            "Ranking logistic",
+            "Random"
+        ]
+
+        fig = go.Figure()
+
+        for circuit_name, color in [
+            ("ATP", ACCENT),
+            ("WTA", "#91ADBD")
+        ]:
+
+            subset = winner_results.loc[
+                winner_results["circuit"] == circuit_name
+            ].set_index("model")
+
+            subset = subset.reindex(model_order)
+
+            values = subset[metric].to_numpy()
+
+            labels = [
+                f"{v:.4f}"
+                if np.isfinite(v) else ""
+                for v in values
+            ]
+
+            fig.add_trace(
+                go.Bar(
+                    y=model_order,
+                    x=values,
+                    name=circuit_name,
+                    orientation="h",
+                    marker_color=color,
+                    text=labels,
+                    textposition="auto",
+                    hovertemplate=(
+                        "%{y}<br>"
+                        "Value: %{x:.4f}"
+                        "<extra></extra>"
+                    )
+                )
+            )
+
+        fig = style_chart(fig, height=380)
+
+        fig.update_layout(
+            barmode="group",
+            bargap=0.25
+        )
+
+        fig.update_yaxes(
+            autorange="reversed",
+            showgrid=False
+        )
+
+        fig.update_xaxes(
+            range=[0, 1],
+            title=None
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            key="evaluation_comparison",
+            config={"displayModeBar": False}
+        )
+
+        if metric in ["accuracy", "roc_auc"]:
+
+            st.caption(
+                "Higher values indicate better performance."
+            )
+
+        else:
+
+            st.caption(
+                "Lower values indicate better performance."
+            )
+
+        with st.expander("Detailed winner evaluation"):
+
+            st.dataframe(
+                winner_results.round(4),
+                hide_index=True,
+                use_container_width=True,
+                height=460
+            )
+
 
     interval_report = REPORTS / "final_quantile_test.csv"
 
@@ -1214,6 +1515,10 @@ with methodology:
         - Best-of-five scoreline predictions did not
           outperform the strongest historical baseline
           in the independent test.
+        - ATP duration intervals at 90% nominal coverage achieved
+          89.41% empirical coverage in the independent test.
+        - Model improvements over strong ranking and Elo baselines
+          are measurable but modest.
         """
     )
 
@@ -1306,23 +1611,14 @@ with st.expander("Photography credits"):
 # 15. FOOTER
 # =====================================================
 
-st.markdown(
-    f"""
-    <div class="courtside-footer">
+st.divider()
 
-        COURTSIDE V2.0 &nbsp; · &nbsp;
-        TENNIS PREDICTIVE ANALYTICS
+st.caption(
+    "COURTSIDE V2.0 · Tennis Predictive Analytics"
+    " · Academic AI Project"
+)
 
-        <br>
-
-        Historical data through
-        {result['data_date'].strftime('%d %B %Y')}
-
-        <br>
-
-        Academic project · Artificial Intelligence
-
-    </div>
-    """,
-    unsafe_allow_html=True
+st.caption(
+    "Historical tournament starts through "
+    + result["data_date"].strftime("%d %B %Y")
 )
