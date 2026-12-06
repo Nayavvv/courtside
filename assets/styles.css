@@ -1,0 +1,265 @@
+
+/* COURTSIDE — Design System */
+
+:root {
+    --background: #101814;
+    --panel: #1C2922;
+    --panel-light: #24352B;
+    --accent: #C8F56B;
+    --text: #F1F4F0;
+    --muted: #A5B6A8;
+    --border: #35453B;
+    --clay: #C17C50;
+}
+
+/* General layout */
+
+.stApp {
+    background: var(--background);
+    color: var(--text);
+}
+
+.block-container {
+    max-width: 1450px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+[data-testid="stSidebar"] {
+    background: #142019;
+    border-right: 1px solid var(--border);
+}
+
+/* Typography */
+
+h1, h2, h3 {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+p {
+    line-height: 1.6;
+}
+
+/* Brand */
+
+.brand {
+    font-size: 48px;
+    font-weight: 900;
+    letter-spacing: -3px;
+    color: var(--accent);
+    line-height: 1;
+}
+
+.brand-subtitle {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-top: 12px;
+    margin-bottom: 28px;
+}
+
+.section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 22px;
+    margin-bottom: 12px;
+}
+
+/* Player cards */
+
+.player-card {
+    background: linear-gradient(
+        145deg,
+        #24352B,
+        #17241D
+    );
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    padding: 22px;
+    text-align: center;
+}
+
+.player-photo {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    object-position: center 25%;
+    border-radius: 12px;
+    background: #101814;
+}
+
+.player-name {
+    font-size: 28px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    margin-top: 15px;
+}
+
+.player-meta {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.win-probability {
+    font-size: 58px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1.2;
+    margin-top: 15px;
+}
+
+.favorite {
+    color: var(--accent);
+}
+
+/* Probability bar */
+
+.probability-bar {
+    width: 100%;
+    height: 12px;
+    display: flex;
+    gap: 3px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.probability-a {
+    background: #83998B;
+}
+
+.probability-b {
+    background: var(--accent);
+}
+
+/* Metric cards */
+
+.metric-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    min-height: 125px;
+}
+
+.metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+
+.metric-value {
+    font-size: 34px;
+    font-weight: 750;
+    letter-spacing: -1.5px;
+    margin: 10px 0;
+}
+
+.metric-caption {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Context labels */
+
+.context-pill {
+    display: inline-block;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-right: 6px;
+    margin-bottom: 8px;
+}
+
+/* Native Streamlit components */
+
+.stButton > button {
+    background: var(--accent);
+    color: var(--background);
+    border: none;
+    border-radius: 8px;
+    font-weight: 750;
+    min-height: 46px;
+}
+
+.stButton > button:hover {
+    background: #D9FF91;
+    color: var(--background);
+    border: none;
+}
+
+[data-testid="stMetric"] {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+[data-testid="stMetricValue"] {
+    font-weight: 700;
+}
+
+[data-testid="stDataFrame"] {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.stTabs [data-baseweb="tab-list"] {
+    gap: 22px;
+}
+
+.stTabs [data-baseweb="tab"] {
+    font-weight: 600;
+}
+
+/* Footer */
+
+.courtside-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+    padding-top: 20px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+
+    .brand {
+        font-size: 36px;
+    }
+
+    .player-photo {
+        height: 200px;
+    }
+
+    .player-name {
+        font-size: 21px;
+    }
+
+    .win-probability {
+        font-size: 42px;
+    }
+
+    .metric-value {
+        font-size: 26px;
+    }
+}
